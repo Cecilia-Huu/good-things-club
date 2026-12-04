@@ -1,0 +1,114 @@
+@font-face{font-family:Lilita;src:url('./assets/lilita.woff2') format('woff2');font-display:swap}
+:root{color-scheme:light;--ink:#35302c;--studio:#f2e6d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--studio);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif}
+.studio{isolation:isolate;position:relative;min-height:100vh;min-height:100svh;overflow:hidden}
+#product{position:absolute;inset:0;cursor:grab;touch-action:none}
+#product:active{cursor:grabbing}
+#product canvas{display:block;width:100%;height:100%}
+#knob{position:absolute;z-index:1;transform:translate(-50%,-50%);padding:0;border-radius:50%;background:transparent;cursor:grab;touch-action:none}
+#knob:active{cursor:grabbing}
+#knob[aria-disabled=true]{cursor:default}
+header{position:absolute;top:clamp(20px,6.5vh,65px);left:clamp(18px,6vw,90px);pointer-events:none}
+header h1{margin:0;font:400 clamp(30px,5.1vw,77px)/.91 Lilita,'Arial Rounded MT Bold',sans-serif;letter-spacing:-.026em;color:#374480}
+header p{margin:13px 0 0;font:italic clamp(13px,2.2vw,25px)/1.1 Georgia,serif;color:#854e55}
+.theme-zh{display:block;margin-top:8px;color:#694751;font-size:clamp(12px,1.3vw,17px);letter-spacing:.09em}
+button{border:0;color:inherit;font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #3347a4;outline-offset:4px}
+button:disabled{cursor:default}
+.tools{position:absolute;display:flex;flex-direction:column;align-items:flex-end;gap:5px;right:clamp(12px,4.8vw,74px);top:clamp(16px,6.5vh,65px)}
+.reset{padding:4px 8px;background:transparent;font-size:11px;opacity:.8}
+.reset:hover,.reset:focus-visible{opacity:1}
+footer{position:absolute;z-index:1;bottom:clamp(20px,4.4vh,54px);left:0;right:0;display:grid;justify-items:center;gap:8px;pointer-events:none;}
+.orbit-help{font-size:11px;letter-spacing:.06em;color:#695b53}
+.desk-actions{display:flex;align-items:center;gap:7px}
+#refill{pointer-events:auto;padding:4px 9px;border:1px solid #9d807855;border-radius:30px;background:#fff9ee;font-size:11px}
+.swatches{display:flex;gap:5px;pointer-events:auto;padding:4px;border-radius:200px;background:#fffaf19f;border:1px solid #88726622}
+.swatches button{background:transparent;display:flex;align-items:center;gap:7px;border-radius:120px;min-height:37px;padding:7px 13px;font-size:12px;white-space:nowrap}
+.swatches button[aria-pressed=true]{background:#fffaf3;color:#292421;box-shadow:0 1px 3px #5942371c}
+.dot{width:12px;height:12px;border-radius:50%;display:block;border:1px solid #00000019}
+.c1{background:#ed7da6}.c2{background:#a72e3a}.c3{background:#3247ad}
+.error{position:absolute;top:48%;left:50%;transform:translateX(-50%);width:max-content;max-width:86%;padding:10px 14px;background:#fff8f0;border-radius:7px}
+.error[hidden]{display:none}
+[hidden]{display:none!important}
+#product:focus,.gift-caption:focus{outline:none}
+#product[data-view]:not([data-view=idle]){cursor:default}
+#product[data-view=ready][data-over-capsule=true]{cursor:pointer}
+.audio{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:50px;background:#fffcf191;border:1px solid #8a726638;font-size:11px}
+.audio::before{content:'';width:6px;height:6px;border-radius:50%;border:1px solid currentColor}
+.audio[aria-pressed=true]{color:#374480;background:#fffaf1}
+.audio[aria-pressed=true]::before{background:#374480}
+.gift-caption button{pointer-events:auto;background:#374480;color:#fff9e9;border-radius:50px;padding:8px 16px;font-size:12px}
+.gift-caption button:hover{background:#4b5b9c}
+#product[data-view]:not([data-view=idle]) ~ :is(header,footer),#product[data-view]:not([data-view=idle]) ~ .tools #reset{visibility:hidden}
+.tools{z-index:2}
+.gift-caption{position:absolute;z-index:1;bottom:clamp(35px,12vh,140px);left:clamp(18px,6vw,90px);width:min(31vw,390px);pointer-events:none;color:#374480}
+.gift-caption h2{margin:0;max-width:10ch;font:400 clamp(30px,4.1vw,53px)/.98 Lilita,'Arial Rounded MT Bold',sans-serif;letter-spacing:-.022em}
+.gift-caption p{margin:10px 0 14px;color:#68454b;font-size:clamp(13px,1.5vw,17px)}
+@media(max-width:800px){
+  .gift-caption{bottom:clamp(20px,5vh,38px);left:0;right:0;width:auto;text-align:center;padding:0 22px}
+  .gift-caption h2{max-width:16ch;margin:auto}
+}
+@media(max-width:620px){
+  header{top:20px;left:18px} header h1{font-size:clamp(28px,8vw,42px)}
+  header p{margin-top:8px}
+  header p{max-width:53vw}
+  footer{bottom:max(18px,env(safe-area-inset-bottom))}
+  .swatches button{padding:6px 9px}
+  .tools{top:14px;right:10px}
+}
+/* Collection presentation and the physical desk's unopened capsules. */
+.swatches button span:nth-child(2){text-align:left;font-weight:650;line-height:1.1}
+.swatches button small{display:block;margin-top:4px;font:600 8px/1 system-ui;letter-spacing:.08em;opacity:.7}
+#palettes button:disabled{opacity:.72}
+.theme-question{font-size:11px;color:#69554f}
+.waiting-capsules{pointer-events:auto;display:flex;justify-content:center;flex-wrap:wrap;gap:5px;max-width:min(84vw,740px);max-height:72px;overflow:auto}
+.waiting-capsules button{padding:4px 9px;border:1px solid #9d807855;border-radius:30px;background:#fff9ee;color:#4c3f55;font-size:11px;white-space:nowrap}
+.waiting-capsules button:disabled{opacity:.52}
+#opening-actions .capsule-series{color:#374480;font-family:Lilita,system-ui;letter-spacing:.08em}
+.gift-caption .put-aside{background:transparent;border:1px solid #37448055;color:#374480;margin-left:4px}
+.gift-caption .put-aside:hover{background:#fff9eb}
+#product[data-over-capsule=true]{cursor:pointer}
+.result-card{
+  position:fixed;inset:0;z-index:4;overflow:auto;background:var(--card-paper);
+  color:var(--card-ink);text-align:center;outline:none;
+  padding:clamp(12px,2.6vh,40px) clamp(12px,5vw,70px);
+}
+.collector-poster{
+  width:min(100%,810px);margin:auto;border:1px solid color-mix(in srgb,var(--card-accent),transparent 30%);
+  outline:1px solid color-mix(in srgb,var(--card-accent),transparent 70%);outline-offset:-7px;
+  padding:clamp(15px,2.9vh,46px) clamp(18px,5vw,72px) clamp(15px,2.8vh,45px);
+}
+.poster-brand{font:400 clamp(27px,4.2vw,56px)/.98 Lilita,Arial,sans-serif;letter-spacing:-.025em}
+.poster-index{
+  display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid currentColor;
+  border-bottom:1px solid currentColor;margin:15px auto 0;padding:7px 0;
+  font-size:clamp(10px,1.5vw,13px);font-weight:650;letter-spacing:.105em;
+}
+.card-model{width:100%;height:clamp(174px,30.5vh,490px);display:grid;place-items:center}
+.card-model canvas{width:100%;height:100%;display:block;min-width:0;min-height:0}
+#card-label{margin:-4px auto 11px;font:italic 12px/1.35 Georgia,serif}
+#gift-name{font-size:clamp(24px,3.9vw,47px);line-height:1.23;text-wrap:balance;margin:0 auto 10px}
+#card-translation{font:italic clamp(14px,2.25vw,23px)/1.26 Georgia,serif;text-wrap:balance;margin:0 auto}
+.poster-signoff{border-top:1px solid;margin-top:clamp(12px,2.2vh,36px);padding-top:12px}
+.poster-signoff p{font:italic clamp(14px,2vw,21px)/1.15 Georgia,serif;margin:0 0 3px}
+.poster-signoff small{font-size:10px;opacity:.76;letter-spacing:.09em}
+#secret-name{margin:8px auto -7px;position:relative;z-index:1;font:italic 15px Georgia,serif;color:var(--card-ink)}
+.result-card[data-edition=secret] .collector-poster{
+  border:1px solid #ac791e;outline-color:#ac791e6b;
+  animation:gold-edge .9s ease-out both;
+}
+@keyframes gold-edge{from{box-shadow:0 0 38px #bc873b48}to{box-shadow:0 0 16px #bc873b19}}
+.poster-actions{display:flex;justify-content:center;gap:8px;margin:14px auto 2px}
+.poster-actions :is(button,a){padding:8px 15px;border-radius:26px;border:1px solid var(--card-ink);background:transparent;font-size:12px;text-decoration:none}
+.poster-actions :is(button,a):first-child{background:var(--card-ink);color:var(--card-paper)}
+#png-preview{--card-paper:#fff8ed;--card-ink:#374480;width:min(94vw,480px);max-height:90vh;border:0;border-radius:12px;padding:14px;background:var(--card-paper);color:var(--card-ink);text-align:center}
+#png-preview::backdrop{background:#31283985}
+#png-preview img{display:block;margin:auto;max-width:100%;max-height:66vh;object-fit:contain}
+#png-preview p{margin:7px 0 0;font-size:12px}
+@media(max-width:620px){
+  .swatches button{gap:5px}.swatches button small{letter-spacing:.045em}
+  .card-model{height:clamp(170px,29vh,300px)}
+  .poster-index{letter-spacing:.045em}
+}
+@media(prefers-reduced-motion:reduce){.result-card[data-edition=secret] .collector-poster{animation:none}}

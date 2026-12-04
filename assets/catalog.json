@@ -1,0 +1,65 @@
+{
+  "secretChance": 0.05,
+  "themes": {
+    "C1": { "zh": "闪闪发光", "en": "DREAM BIG", "question": "我想成为什么样的人。", "paper": "#f7ead7", "ink": "#343e78", "accent": "#e1a221" },
+    "C2": { "zh": "爱与被爱", "en": "LOVE MORE", "question": "我想和谁一起生活。", "paper": "#f7e6df", "ink": "#812e47", "accent": "#d55f79" },
+    "C3": { "zh": "尽兴生活", "en": "LIVE FULLY", "question": "我想怎样度过人生。", "paper": "#e8edfa", "ink": "#273b86", "accent": "#da672c" },
+    "secret": { "zh": "宇宙偏爱", "en": "SECRET EDITION", "title": "The Universe's Favorite.", "paper": "#f4e4b9", "ink": "#5b3815", "accent": "#b17417" }
+  },
+  "gifts": {
+    "cap": { "zh": "学士帽", "en": "The Little Graduation Cap", "theme": "C1" },
+    "key": { "zh": "金色复古钥匙", "en": "The Little Key of Opportunity", "theme": "C1" },
+    "pig": { "zh": "存钱罐", "en": "The Little Piggy Bank", "theme": "C1" },
+    "heart": { "zh": "立体爱心", "en": "The Little Heart", "theme": "C2" },
+    "bouquet": { "zh": "迷你花束", "en": "The Little Bouquet", "theme": "C2" },
+    "bear": { "zh": "友谊小熊", "en": "The Little Friendship Bear", "theme": "C2" },
+    "passport": { "zh": "迷你护照", "en": "The Little Passport", "theme": "C3" },
+    "camera": { "zh": "复古相机", "en": "The Little Camera", "theme": "C3" },
+    "butterfly": { "zh": "蝴蝶", "en": "The Little Butterfly", "theme": "C3" },
+    "star": { "zh": "金色流星", "en": "The Golden Shooting Star", "theme": "secret" }
+  },
+  "pools": {
+    "C1": [
+      {"id":"D01","category":"学业","gift":"cap","zh":"2027，你会收到来自 Dream School 的录取通知书。","en":"In 2027, you'll receive an acceptance letter from your dream school."},
+      {"id":"D02","category":"学业","gift":"cap","zh":"2027，你会顺利完成那篇让你掉了无数根头发的论文。","en":"In 2027, you'll finally finish that thesis you've lost countless hairs over."},
+      {"id":"D03","category":"学业","gift":"cap","zh":"2027，你会在一场重要考试中取得超出预期的成绩。","en":"In 2027, you'll do better than you ever expected on an important exam."},
+      {"id":"D04","category":"事业","gift":"key","zh":"2027，你会收到一份让你忍不住尖叫的 Offer。","en":"In 2027, you'll get a job offer that makes you scream with excitement."},
+      {"id":"D05","category":"事业","gift":"key","zh":"2027，你会进入一家曾经觉得自己进不去的公司。","en":"In 2027, you'll join a company you once thought was out of reach."},
+      {"id":"D06","category":"事业","gift":"key","zh":"2027，你会拥有一个真正欣赏你能力的老板。","en":"In 2027, you'll work with a boss who truly values your talent."},
+      {"id":"D07","category":"财富","gift":"pig","zh":"2027，你会攒下人生中的第一桶金。","en":"In 2027, you'll reach your first major savings milestone."},
+      {"id":"D08","category":"财富","gift":"pig","zh":"2027，你会拥有一笔工资之外的稳定收入。","en":"In 2027, you'll build a steady source of income beyond your paycheck."},
+      {"id":"D09","category":"财富","gift":"pig","zh":"2027，你会靠自己的兴趣爱好赚到钱。","en":"In 2027, you'll turn something you love into something that pays."},
+      {"id":"D10","category":"机遇","gift":"key","zh":"2027，一封意想不到的邮件会为你打开新的世界。","en":"In 2027, an unexpected email will open up a whole new world for you."}
+    ],
+    "C2": [
+      {"id":"L01","category":"爱情","gift":"heart","zh":"2027，你会和一个非常喜欢的人双向奔赴。","en":"In 2027, you'll find someone who chooses you just as wholeheartedly as you choose them."},
+      {"id":"L02","category":"爱情","gift":"bouquet","zh":"2027，你会收到一束没有任何特殊理由的花。","en":"In 2027, you'll receive flowers for no special reason."},
+      {"id":"L03","category":"爱情","gift":"heart","zh":"2027，你会遇到一个不需要你反复猜测爱意的人。","en":"In 2027, you'll meet someone who never makes you question their love."},
+      {"id":"L04","category":"爱情","gift":"bouquet","zh":"2027，你会和喜欢的人一起去一个浪漫的地方。","en":"In 2027, you'll visit somewhere romantic with someone you love."},
+      {"id":"L05","category":"友情","gift":"bear","zh":"2027，你会认识一个恨不得早点遇见的朋友。","en":"In 2027, you'll meet a friend you wish you'd met sooner."},
+      {"id":"L06","category":"友情","gift":"bear","zh":"2027，你会和很久没见的朋友在另一座城市重逢。","en":"In 2027, you'll reunite with an old friend in another city."},
+      {"id":"L07","category":"友情","gift":"bear","zh":"2027，你会拥有一群可以陪你做奇奇怪怪事情的朋友。","en":"In 2027, you'll find friends who happily join you in all your weird little adventures."},
+      {"id":"L08","category":"亲情","gift":"heart","zh":"2027，你会带着家人完成一次期待已久的旅行。","en":"In 2027, you'll take your family on a long-awaited trip."},
+      {"id":"L09","category":"亲情","gift":"heart","zh":"2027，你会拥有更多和家人围坐在一起吃饭的时光。","en":"In 2027, you'll share more meals and precious moments with your family."},
+      {"id":"L10","category":"自爱","gift":"heart","zh":"2027，你会毫不犹豫地站在自己这一边。","en":"In 2027, you'll learn to stand by yourself without hesitation."}
+    ],
+    "C3": [
+      {"id":"F01","category":"旅行","gift":"passport","zh":"2027，你会去到五个从未去过的国家。","en":"In 2027, you'll visit five countries you've never been to."},
+      {"id":"F02","category":"旅行","gift":"passport","zh":"2027，你会在一个梦想中的城市醒来。","en":"In 2027, you'll wake up in a city you've always dreamed of visiting."},
+      {"id":"F03","category":"体验","gift":"camera","zh":"2027，你会在演唱会上亲耳听到最喜欢的那首歌。","en":"In 2027, you'll hear your favorite song performed live."},
+      {"id":"F04","category":"体验","gift":"butterfly","zh":"2027，你会解锁一项以前从来没有尝试过的运动。","en":"In 2027, you'll discover a sport you've never tried before."},
+      {"id":"F05","category":"旅行","gift":"passport","zh":"2027，你会拥有一次说走就走的旅行。","en":"In 2027, you'll go on a wonderfully spontaneous trip."},
+      {"id":"F06","category":"生活","gift":"camera","zh":"2027，你会买下那件收藏夹里躺了很久的东西。","en":"In 2027, you'll finally buy that little thing you've had on your wishlist for ages."},
+      {"id":"F07","category":"生活","gift":"camera","zh":"2027，你会把自己的房间布置成梦想中的样子。","en":"In 2027, you'll turn your room into the space you've always dreamed of."},
+      {"id":"F08","category":"健康","gift":"butterfly","zh":"2027，你会拥有一个睡得好、吃得香、充满活力的自己。","en":"In 2027, you'll sleep well, enjoy good food, and feel full of life."},
+      {"id":"F09","category":"成长","gift":"butterfly","zh":"2027，你会独自完成一件以前不敢一个人做的事情。","en":"In 2027, you'll do something on your own that once scared you."},
+      {"id":"F10","category":"成长","gift":"camera","zh":"2027，你会拥有一段值得讲上很多年的人生故事。","en":"In 2027, you'll live a story worth telling for years to come."}
+    ],
+    "secret": [
+      {"id":"S01","gift":"star","zh":"2027，你会遇到一件连现在的你都不敢许愿的好事。","en":"In 2027, something wonderful will happen that you don't even dare to wish for today."},
+      {"id":"S02","gift":"star","zh":"2027，你会过上曾经写在 Vision Board 上的生活。","en":"In 2027, you'll find yourself living the life you once put on your vision board."},
+      {"id":"S03","gift":"star","zh":"2027，你会收到一个需要反复确认好几遍才敢相信的好消息。","en":"In 2027, you'll receive news so good you'll have to read it several times to believe it."},
+      {"id":"S04","gift":"star","zh":"2027，你会发现，原来人生真的可以比自己想象的还要精彩。","en":"In 2027, you'll discover that life can be even more wonderful than you imagined."}
+    ]
+  }
+}
