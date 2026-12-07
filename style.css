@@ -42,6 +42,19 @@ footer{position:absolute;z-index:1;bottom:clamp(20px,4.4vh,54px);left:0;right:0;
 .gift-caption button:hover{background:#4b5b9c}
 #product[data-view]:not([data-view=idle]) ~ :is(header,footer),#product[data-view]:not([data-view=idle]) ~ .tools #reset{visibility:hidden}
 .tools{z-index:2}
+.camera{padding:5px 9px;border-radius:50px;background:#fffcf191;border:1px solid #8a726638;font-size:11px}
+.camera[aria-pressed=true]{color:#374480;background:#fffaf1}
+#camera-help{margin:1px 0 4px;max-width:205px;text-align:right;color:#68454b;font-size:12px;line-height:1.55}
+#hand-preview{
+  position:absolute;z-index:1;right:clamp(12px,4.8vw,74px);bottom:clamp(116px,16vh,164px);
+  width:min(31vw,420px);aspect-ratio:4/3;max-height:42svh;overflow:hidden;
+  border:1px solid #fffaf1b3;border-radius:13px;background:#26242e;
+  box-shadow:0 6px 22px #39364a33;pointer-events:none;
+}
+#hand-preview :is(video,canvas){
+  position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;transform:scaleX(-1);
+}
+@media(max-width:620px){#hand-preview{right:10px;bottom:126px;width:min(46vw,260px)}}
 .gift-caption{position:absolute;z-index:1;bottom:clamp(35px,12vh,140px);left:clamp(18px,6vw,90px);width:min(31vw,390px);pointer-events:none;color:#374480}
 .gift-caption h2{margin:0;max-width:10ch;font:400 clamp(30px,4.1vw,53px)/.98 Lilita,'Arial Rounded MT Bold',sans-serif;letter-spacing:-.022em}
 .gift-caption p{margin:10px 0 14px;color:#68454b;font-size:clamp(13px,1.5vw,17px)}
@@ -112,3 +125,11 @@ footer{position:absolute;z-index:1;bottom:clamp(20px,4.4vh,54px);left:0;right:0;
   .poster-index{letter-spacing:.045em}
 }
 @media(prefers-reduced-motion:reduce){.result-card[data-edition=secret] .collector-poster{animation:none}}
+
+.airpods{position:relative;font-size:12px}
+.airpods summary{cursor:pointer;list-style:none;border:1px solid #8a726638;border-radius:50px;padding:5px 9px;background:#fffcf191;text-align:right}
+.airpods summary::-webkit-details-marker{display:none}
+.airpods[open]{background:#fffaf1;max-width:min(230px,50vw);padding:6px;border-radius:10px;color:#374480}
+.airpods p{margin:5px 0;line-height:1.35}
+.airpods button{margin:2px 0;font-size:11px;border:1px solid #8a726638;background:#fffaf1;border-radius:10px;padding:4px}
+.airpods button:disabled{opacity:.58}

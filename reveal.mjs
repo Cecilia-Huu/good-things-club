@@ -11,6 +11,9 @@ export class CapsuleReveal {
   stage = 'idle';
   #entry;
   #started;
+  #seam = 0;
+  #goal = 0;
+  #revealFrom = 0;
   #soundGift = false;
   #savedCamera = new THREE.Vector3();
   #savedTarget = new THREE.Vector3();
@@ -23,6 +26,7 @@ export class CapsuleReveal {
   #shellTurn = new THREE.Quaternion();
   #shellEuler = new THREE.Euler();
   #gift;
+  #leaveFrom = 0;
 
   constructor(camera, onStage, onSound) {
     this.camera = camera;
@@ -32,7 +36,8 @@ export class CapsuleReveal {
   }
 
   get active() { return this.stage !== 'idle'; }
-  get moving() { return ['focusing','opening','closing','dismiss'].includes(this.stage); }
+  get moving() { return ['focusing','opening','closing','dismiss'].includes(this.stage) ||
+      (this.stage === 'ready' && this.#seam !== this.#goal); }
 
   focus(entry, stockTarget, now, giftId) {
     if (this.active) return false;
@@ -52,6 +57,7 @@ export class CapsuleReveal {
     this.#gift = buildGift(giftId);
     part.add(this.#gift);
     this.#gift.visible = false;
+    this.#seam = this.#goal = 0;
     this.#soundGift = false;
     this.#started = now;
     this.stage = 'focusing';
@@ -59,9 +65,14 @@ export class CapsuleReveal {
     return true;
   }
 
+  setGrip(progress) {
+    if (this.stage === 'ready') this.#goal = clamp(progress) * .79;
+  }
+
   open(now) {
     if (this.stage !== 'ready') return false;
     this.#started = now;
+    this.#revealFrom = this.#seam;
     this.stage = 'opening';
     this.onSound('open', this.#entry.pos.x);
     this.onStage(this.stage);
@@ -78,6 +89,7 @@ export class CapsuleReveal {
 
   dismiss(now) {
     if (this.stage !== 'ready') return false;
+    this.#leaveFrom = this.#seam;
     this.#started = now;
     this.stage = 'dismiss';
     this.onStage(this.stage);
@@ -116,8 +128,13 @@ export class CapsuleReveal {
         this.stage = 'ready';
         this.onStage(this.stage);
       }
+    } else if (this.stage === 'ready') {
+      // A small render filter bridges camera frames and eases a tracking loss back to closed.
+      this.#seam += (this.#goal - this.#seam) * .43;
+      if (Math.abs(this.#goal - this.#seam) < .001) this.#seam = this.#goal;
+      this.#pose(1, this.#seam, 0);
     } else if (this.stage === 'opening') {
-      const seam = ease(elapsed / .28);
+      const seam = this.#revealFrom + (1 - this.#revealFrom) * ease(elapsed / .28);
       this.#pose(1, seam, ease((elapsed - .12) / .78));
       if (!this.#soundGift && elapsed >= .30) {
         this.#soundGift = true;
@@ -129,7 +146,7 @@ export class CapsuleReveal {
       }
     } else if (this.stage === 'closing' || this.stage === 'dismiss') {
       const left = 1 - clamp(elapsed / returnDuration);
-      if (this.stage === 'dismiss') this.#pose(ease(left), 0, 0);
+      if (this.stage === 'dismiss') this.#pose(ease(left), this.#leaveFrom * ease(left), 0);
       else this.#pose(ease(left / .79), ease((left - .12) / .64), ease((left - .33) / .60));
       if (left === 0) {
         this.#gift.removeFromParent();

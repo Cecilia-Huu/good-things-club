@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f2e6d8">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' blob:; img-src 'self' blob: data:; media-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/; connect-src 'self' blob: ws://127.0.0.1:4261 https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/ https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="扭出你的 2027。三款扭蛋机，十款 3D 礼物和随机双语祝福。">
-  <title>扭出你的2027 · GOOD THINGS CLUB. Everyone Edition</title>
+  <title>扭出你的2027 · GOOD THINGS CLUB.</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./studio.mjs"></script>
@@ -24,7 +24,26 @@
     </header>
     <div class="tools">
       <button class="audio" type="button" id="sound" aria-label="开启 ASMR" aria-pressed="false" disabled>ASMR</button>
+      <details class="airpods">
+        <summary aria-label="AirPods 本地控制">AirPods</summary>
+        <a href="https://github.com/Cecilia-Huu/good-things-club#airpods-采集助手" target="_blank" rel="noopener noreferrer">采集助手与连接说明</a>
+        <p id="airpods-status" role="status">先连接本机，再在助手点「开始」。</p>
+        <label id="airpods-pairing" hidden>连接码 <input id="airpods-code" type="password" autocomplete="off" maxlength="32"></label>
+        <div>
+          <button id="airpods-toggle" type="button" disabled>连接 AirPods</button>
+          <button id="airpods-calibrate" type="button" disabled>校准旋转轴</button>
+          <button id="airpods-zero" type="button" disabled>设为零位</button>
+        </div>
+      </details>
+      <button class="camera" type="button" id="camera" aria-pressed="false" disabled>开启手势</button>
+      <button class="camera" type="button" id="hand-overlay-toggle" aria-pressed="false" hidden>骨骼线</button>
+      <button class="reset" type="button" id="recalibrate-hand" hidden>重校右手</button>
+      <p id="camera-help" role="status" hidden></p>
       <button class="reset" type="button" id="reset" aria-label="回到初始视角" disabled>复位视角</button>
+    </div>
+    <div id="hand-preview" hidden>
+      <video id="hand-video" playsinline muted aria-label="本机摄像头全画幅预览"></video>
+      <canvas id="hand-overlay" aria-hidden="true" hidden></canvas>
     </div>
     <div class="error" id="status" role="status">正在加载 3D 模型…</div>
     <section id="gift-caption" class="result-card" tabindex="-1" aria-labelledby="gift-name" hidden>
@@ -56,6 +75,7 @@
     </dialog>
     <section id="opening-actions" class="gift-caption" aria-label="打开扭蛋" hidden>
       <p id="capsule-series" class="capsule-series"></p>
+      <p id="gesture-hint" aria-live="polite"></p>
       <button type="button" id="open-last">点击开蛋</button>
       <button type="button" id="put-aside" class="put-aside">稍后开</button>
     </section>

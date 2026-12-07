@@ -1,5 +1,8 @@
 import * as THREE from './vendor/three/build/three.module.min.js';
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
+import { AirPodsInput } from './airpods-input.mjs';
+import { HandCamera } from './hand-camera.mjs';
+import { PinchToOpen } from './hand-gesture.mjs';
 import { KnobTurn } from './knob-turn.mjs';
 import { Dispense } from './drop.mjs';
 import { ToySound } from './sound.mjs';
@@ -17,7 +20,7 @@ const orbit = { ...initial };
 let renderer, model, globe, palettes, raf, drag, stageWidth, stageHeight;
 let knobPivot, hatch, dispenser, lastRenderAt;
 let fallingName, pendingFocus, focusedEntry, revealedDraw;
-let catalog, draws, card;
+let catalog, draws, card, airpods;
 let currentTheme = 'C1';
 let totalSettled = 0;
 const stageParts = new Map();
@@ -41,16 +44,25 @@ const ui = {
   focusedSeries: document.querySelector('#capsule-series'),
   waiting: document.querySelector('#waiting-capsules'),
   question: document.querySelector('#theme-question'),
+  hint: document.querySelector('#gesture-hint'),
+  camera: document.querySelector('#camera'),
+  cameraHelp: document.querySelector('#camera-help'),
+  handPreview: document.querySelector('#hand-preview'),
+  handOverlayToggle: document.querySelector('#hand-overlay-toggle'),
+  recalibrateHand: document.querySelector('#recalibrate-hand'),
   caption: document.querySelector('#gift-caption'),
   back: document.querySelector('#back'),
 };
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, 1, .05, 50);
+const grip = new PinchToOpen();
 const reveal = new CapsuleReveal(camera, stage => {
   studio.dataset.view = stage;
   if (stage === 'focusing') resetKnob();
   if (stage !== 'shown') ui.caption.hidden = true;
   ui.opening.hidden = stage !== 'ready';
+  grip.reset();
+  if (stage === 'ready') updateGestureHint();
   if (stage === 'shown') {
     card.present(revealedDraw);
     ui.caption.focus({ preventScroll: true });
@@ -66,6 +78,48 @@ const reveal = new CapsuleReveal(camera, stage => {
   if (event === 'reveal') sound.reveal(x);
   else sound.contact(event, .78, x);
 });
+const cameraMessages = {
+  loading: '正在准备本机摄像头和手势识别…',
+  calibrating: '请只把右手张开展示给镜头，左手移出画面。',
+  ready: '右手已校准 · 画面仅在本机处理',
+  denied: '摄像头权限未开启，可点击开蛋。',
+  ended: '摄像头连接已结束，可点击开蛋。',
+  error: '摄像头暂不可用，可点击开蛋。',
+};
+const handCamera = new HandCamera(status => {
+  const active = ['loading', 'calibrating', 'ready'].includes(status);
+  ui.camera.textContent = active ? '关闭手势' : '开启手势';
+  ui.camera.setAttribute('aria-pressed', String(active));
+  ui.handPreview.hidden = !active;
+  ui.handOverlayToggle.hidden = !['calibrating', 'ready'].includes(status);
+  ui.cameraHelp.hidden = !cameraMessages[status];
+  ui.cameraHelp.textContent = cameraMessages[status] ?? '';
+  ui.recalibrateHand.hidden = status !== 'ready';
+  grip.reset();
+  reveal.setGrip(0);
+  updateGestureHint();
+  schedule();
+}, () => reveal.stage === 'ready', (hands, label, now) => {
+  if (reveal.stage !== 'ready') return;
+  const result = grip.update(hands, label, now);
+  if (!result) return;
+  if (result.completed) commitOpen(now);
+  else reveal.setGrip(result.progress);
+  updateGestureHint();
+  if (reveal.moving) schedule();
+}, {
+  video: document.querySelector('#hand-video'),
+  overlay: document.querySelector('#hand-overlay'),
+});
+
+function updateGestureHint() {
+  const message = handCamera.status === 'ready' ?
+    grip.state === 'held' ? '捏住了。慢慢张开拇指和食指。' :
+    grip.state === 'armed' ? '用右手拇指和食指捏住扭蛋。' : '先把张开的右手伸进画面。' :
+    handCamera.status === 'calibrating' ? '先校准右手，或直接点击开蛋。' :
+    '开启手势后，用右手捏合再张开。也可直接点击。';
+  if (ui.hint.textContent !== message) ui.hint.textContent = message;
+}
 const materials = new Map();
 const previewImage = new THREE.WebGLRenderTarget(1, 1, {
   type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter,
@@ -251,15 +305,25 @@ function dispense() {
   if (canTurn() && dispenser.release()) lastRenderAt = performance.now();
 }
 
+function pointerOwnsKnob() {
+  return drag?.kind === 'knob' || knob.angle > 0;
+}
+
+function displayedAngle() {
+  return pointerOwnsKnob() ? knob.angle : (airpods?.angle ?? 0);
+}
+
 function updateKnob() {
-  knobPivot.rotation.z = -THREE.MathUtils.degToRad(knob.angle);
-  sound.follow(knob.angle);
+  const angle = displayedAngle();
+  knobPivot.rotation.z = -THREE.MathUtils.degToRad(angle);
+  sound.follow(angle);
   schedule();
 }
 
 function resetKnob() {
   if (drag?.kind === 'knob') finishDrag(drag.id);
   knob.reset();
+  airpods?.park();
   knobPivot.rotation.z = 0;
   sound.resetTeeth(0);
   schedule();
@@ -454,8 +518,24 @@ try {
   draws = new CapsuleDraws(catalog);
   card = new ResultCard(ui.caption,catalog);
   collectModel(result);
+  const airUI = {
+    toggle: document.querySelector('#airpods-toggle'),
+    status: document.querySelector('#airpods-status'),
+    pairing: document.querySelector('#airpods-pairing'),
+    code: document.querySelector('#airpods-code'),
+    calibrate: document.querySelector('#airpods-calibrate'),
+    zero: document.querySelector('#airpods-zero'),
+  };
+  airpods = new AirPodsInput(airUI, {
+    available: () => canTurn() && !pointerOwnsKnob(),
+    turn: dispense,
+    draw: updateKnob,
+  });
+  airUI.toggle.disabled = false;
+  window.addEventListener('pagehide', () => airpods.close());
   ui.knob.addEventListener('click', event => {
     if (event.detail !== 0 || drag || !canTurn()) return;
+    airpods?.park();
     knob.angle = 90;
     updateKnob();
     dispense();
@@ -468,11 +548,23 @@ try {
       const enabled = await sound.toggle();
       ui.sound.setAttribute('aria-pressed', String(enabled));
       ui.sound.setAttribute('aria-label', enabled ? '关闭 ASMR' : '开启 ASMR');
-      sound.resetTeeth(knob.angle);
+      sound.resetTeeth(displayedAngle());
     } finally {
       ui.sound.disabled = false;
     }
   });
+  ui.camera.disabled = false;
+  ui.camera.addEventListener('click', () => {
+    if (ui.camera.getAttribute('aria-pressed') === 'true') handCamera.stop();
+    else void handCamera.start();
+  });
+  ui.handOverlayToggle.addEventListener('click', () => {
+    const enabled = ui.handOverlayToggle.getAttribute('aria-pressed') !== 'true';
+    handCamera.setOverlay(enabled);
+    ui.handOverlayToggle.setAttribute('aria-pressed', String(enabled));
+  });
+  ui.recalibrateHand.addEventListener('click', () => handCamera.calibrate());
+  window.addEventListener('pagehide', () => handCamera.stop());
   ui.open.addEventListener('click', () => commitOpen(performance.now()));
   ui.putAside.addEventListener('click', () => reveal.dismiss(performance.now()));
   ui.back.addEventListener('click', () => reveal.close(performance.now()));
@@ -494,6 +586,7 @@ try {
     studio.setPointerCapture(event.pointerId);
     drag = { kind: turning ? 'knob' : 'orbit', id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
     if (turning) {
+      airpods?.park();
       knob.begin(event.clientX, stageWidth);
       sound.resetTeeth(0);
       updateKnob();
