@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2e6d8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/; connect-src 'self' blob: ws://127.0.0.1:4261 https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/ https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="扭出你的 2027。三款扭蛋机，十款 3D 礼物和随机双语祝福。">
+  <title>扭出你的2027 · GOOD THINGS CLUB.</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./studio.mjs"></script>
+</head>
+<body>
+  <main class="studio">
+    <div id="product" tabindex="-1" aria-label="GOOD THINGS CLUB 扭蛋机三维模型">
+      <button type="button" id="knob" aria-label="扭蛋机旋钮" aria-describedby="guide" hidden></button>
+    </div>
+    <header>
+      <h1>GOOD THINGS<br>CLUB.</h1>
+      <p>2027, Good Things Are Coming.</p>
+      <span class="theme-zh">扭出你的2027</span>
+    </header>
+    <div class="tools">
+      <button class="audio" type="button" id="sound" aria-label="开启 ASMR" aria-pressed="false" disabled>ASMR</button>
+      <details class="airpods">
+        <summary aria-label="AirPods 本地控制">AirPods</summary>
+        <a href="https://github.com/Cecilia-Huu/good-things-club#airpods-采集助手" target="_blank" rel="noopener noreferrer">采集助手与连接说明</a>
+        <p id="airpods-status" role="status">先连接本机，再在助手点「开始」。</p>
+        <label id="airpods-pairing" hidden>连接码 <input id="airpods-code" type="password" autocomplete="off" maxlength="32"></label>
+        <div>
+          <button id="airpods-toggle" type="button" disabled>连接 AirPods</button>
+          <button id="airpods-calibrate" type="button" disabled>校准旋转轴</button>
+          <button id="airpods-zero" type="button" disabled>设为零位</button>
+        </div>
+      </details>
+      <button class="camera" type="button" id="camera" aria-pressed="false" disabled>开启手势</button>
+      <button class="camera" type="button" id="hand-overlay-toggle" aria-pressed="false" hidden>骨骼线</button>
+      <button class="reset" type="button" id="recalibrate-hand" hidden>重校右手</button>
+      <p id="camera-help" role="status" hidden></p>
+      <button class="reset" type="button" id="reset" aria-label="回到初始视角" disabled>复位视角</button>
+    </div>
+    <div id="hand-preview" hidden>
+      <video id="hand-video" playsinline muted aria-label="本机摄像头全画幅预览"></video>
+      <canvas id="hand-overlay" aria-hidden="true" hidden></canvas>
+    </div>
+    <div class="error" id="status" role="status">正在加载 3D 模型…</div>
+    <section id="gift-caption" class="result-card" tabindex="-1" aria-labelledby="gift-name" hidden>
+      <div class="collector-poster">
+        <div class="poster-brand">GOOD THINGS CLUB.</div>
+        <div class="poster-index"><span id="card-series"></span><span id="card-number"></span></div>
+        <p id="secret-name" hidden></p>
+        <div class="card-model" id="card-model" role="img"></div>
+        <p id="card-label"></p>
+        <h2 id="gift-name"></h2>
+        <p id="card-translation" lang="en"></p>
+        <div class="poster-signoff">
+          <p lang="en">See you at the end of 2027.</p>
+          <small>随机新年祝福 · 仅供娱乐</small>
+        </div>
+      </div>
+      <div class="poster-actions">
+        <button type="button" id="back">返回扭蛋机</button>
+        <button type="button" id="save-card">保存祝福卡</button>
+      </div>
+    </section>
+    <dialog id="png-preview" aria-label="保存好运卡">
+      <img alt="生成的好运卡">
+      <p>长按图片保存，或点下方下载。</p>
+      <div class="poster-actions">
+        <a id="download-png">下载 PNG</a>
+        <button type="button" id="close-png">关闭</button>
+      </div>
+    </dialog>
+    <section id="opening-actions" class="gift-caption" aria-label="打开扭蛋" hidden>
+      <p id="capsule-series" class="capsule-series"></p>
+      <p id="gesture-hint" aria-live="polite"></p>
+      <button type="button" id="open-last">点击开蛋</button>
+      <button type="button" id="put-aside" class="put-aside">稍后开</button>
+    </section>
+    <footer>
+      <div id="waiting-capsules" class="waiting-capsules" aria-label="桌面待开扭蛋" hidden></div>
+      <div class="desk-actions">
+        <span class="orbit-help" id="guide" aria-live="polite">按住旋钮向右拖动</span>
+        <button type="button" id="refill" hidden>补充扭蛋</button>
+      </div>
+      <div class="swatches" id="palettes" role="group" aria-label="选择人生主题">
+        <button type="button" data-palette="C1" aria-pressed="true" disabled><span class="dot c1"></span><span>闪闪发光<small lang="en">DREAM BIG</small></span></button>
+        <button type="button" data-palette="C2" aria-pressed="false" disabled><span class="dot c2"></span><span>爱与被爱<small lang="en">LOVE MORE</small></span></button>
+        <button type="button" data-palette="C3" aria-pressed="false" disabled><span class="dot c3"></span><span>尽兴生活<small lang="en">LIVE FULLY</small></span></button>
+      </div>
+      <span id="theme-question" class="theme-question">我想成为什么样的人。</span>
+    </footer>
+  </main>
+</body>
+</html>
