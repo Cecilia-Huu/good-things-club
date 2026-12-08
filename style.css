@@ -12,7 +12,7 @@ body{margin:0;background:var(--studio);color:var(--ink);font:15px/1.45 Inter,sys
 #knob{position:absolute;z-index:1;transform:translate(-50%,-50%);padding:0;border-radius:50%;background:transparent;cursor:grab;touch-action:none}
 #knob:active{cursor:grabbing}
 #knob[aria-disabled=true]{cursor:default}
-header{position:absolute;top:clamp(20px,6.5vh,65px);left:clamp(18px,6vw,90px);pointer-events:none}
+header{position:absolute;z-index:1;top:clamp(20px,6.5vh,65px);left:clamp(18px,6vw,90px);pointer-events:none}
 header h1{margin:0;font:400 clamp(30px,5.1vw,77px)/.91 Lilita,'Arial Rounded MT Bold',sans-serif;letter-spacing:-.026em;color:#374480}
 header p{margin:13px 0 0;font:italic clamp(13px,2.2vw,25px)/1.1 Georgia,serif;color:#854e55}
 .theme-zh{display:block;margin-top:8px;color:#694751;font-size:clamp(12px,1.3vw,17px);letter-spacing:.09em}
