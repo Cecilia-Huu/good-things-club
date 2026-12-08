@@ -1,4 +1,5 @@
 import { GiftPortrait } from './portrait.mjs';
+import { isEnglish } from './i18n.mjs';
 
 function fitLines(ctx,text,width,joiner) {
   const segments=joiner ? text.split(' ') : typeof Intl.Segmenter === 'function'
@@ -78,15 +79,16 @@ export class ResultCard {
 
   render() {
     if(this.card.hidden || !this.#result || !this.#mount.clientWidth || !this.#mount.clientHeight) return;
+    const giftName = isEnglish() ? this.#result.gift.en : this.#result.gift.zh;
     try {
       this.#portrait ??= new GiftPortrait();
       const dpr=Math.min(devicePixelRatio,1.5);
       const image=this.#portrait.show(this.#result.gift.id,this.#theme.paper,
         Math.round(this.#mount.clientWidth*dpr),Math.round(this.#mount.clientHeight*dpr));
       if(image.parentElement!==this.#mount) this.#mount.append(image);
-      this.#mount.setAttribute('aria-label',this.#result.gift.zh);
+      this.#mount.setAttribute('aria-label',giftName);
     } catch (error) {
-      this.#mount.textContent=this.#result.gift.zh;
+      this.#mount.textContent=giftName;
       console.error(error);
     }
   }

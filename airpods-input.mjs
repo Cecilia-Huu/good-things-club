@@ -1,23 +1,8 @@
 import { EarbudControl } from './earbud.mjs';
+import { t } from './i18n.mjs';
 
 const localOrigin = 'http://127.0.0.1:4261';
 const publicOrigin = 'https://cecilia-huu.github.io';
-const messages = {
-  off: '先连接本机，再在助手点「开始」。',
-  connecting: '正在连接本机助手…',
-  waiting: '已连接网页。在本机助手点「开始」，等待左耳数据。',
-  'wrong-ear': '未收到已验证的左耳数据。请戴上左耳再试。',
-  connected: '左耳已就绪。点「校准旋转轴」，3 秒内慢转约 45°并保持。',
-  calibrating: '正在校准旋转轴…',
-  'calibration-failed': '校准未完成，请保持起始姿势再试一次。',
-  zero: '回到起始姿势后点「设为零位」。',
-  armed: 'AirPods 已就绪。正向转动后回零即可再次出货。',
-  returning: '请将左耳回到起始姿势。',
-  stale: '运动数据已暂停。恢复后回到起始姿势，再设为零位。',
-  jump: '姿态发生跳变，请重新设零。',
-  unavailable: '本机连接已断开。可以继续拖动，或重新连接 AirPods。',
-};
-
 export class AirPodsInput {
   #socket;
   #timer;
@@ -52,12 +37,16 @@ export class AirPodsInput {
     this.control.resetTurn();
   }
 
+  refreshLanguage() {
+    this.#report(this.#state);
+  }
+
   #report(state) {
     this.#state = state;
     const left = this.control.frame?.source === 1;
     const ready = this.control.live && left && !this.control.calibration;
-    this.ui.status.textContent = messages[this.control.live && !left ? 'wrong-ear' : state] ?? messages.off;
-    this.ui.toggle.textContent = this.#socket ? '断开 AirPods' : '连接 AirPods';
+    this.ui.status.textContent = t('air.' + (this.control.live && !left ? 'wrong-ear' : state)) || t('air.off');
+    this.ui.toggle.textContent = t(this.#socket ? 'air.disconnect' : 'air.connect');
     this.ui.calibrate.disabled = !ready;
     this.ui.zero.disabled = !ready || !this.control.axis;
   }
@@ -70,7 +59,7 @@ export class AirPodsInput {
     }
     const code = this.requiresPairing ? this.ui.code.value.trim() : '';
     if (this.requiresPairing && !/^[a-f0-9]{32}$/.test(code)) {
-      this.ui.status.textContent = '请启动采集助手，并粘贴终端显示的连接码。';
+      this.#report('need-code');
       return;
     }
     let socket;

@@ -19,7 +19,7 @@ const contents = {
   '.json': 'application/json', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2',
 };
 const files = new Set([
-  'index.html', 'style.css', 'studio.mjs', 'earbud.mjs', 'motion.mjs',
+  'index.html', 'style.css', 'studio.mjs', 'i18n.mjs', 'earbud.mjs', 'motion.mjs',
   'hand-camera.mjs', 'hand-gesture.mjs', 'airpods-input.mjs', 'knob-turn.mjs', 'drop.mjs', 'draws.mjs', 'sound.mjs',
   'gifts.mjs', 'key.mjs', 'portrait.mjs', 'result-card.mjs', 'reveal.mjs',
   'assets/good-things-club.glb', 'assets/lilita.woff2', 'assets/catalog.json', 'assets/palettes.json',
@@ -53,7 +53,8 @@ export async function serve(request, response) {
     response.writeHead(403, headers).end();
     return;
   }
-  const file = request.url === '/' ? 'index.html' : request.url?.slice(1);
+  const path = request.url?.split('?', 1)[0];
+  const file = path === '/' ? 'index.html' : path?.slice(1);
   if (!files.has(file)) {
     response.writeHead(404, headers).end();
     return;

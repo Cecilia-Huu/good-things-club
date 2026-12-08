@@ -19,6 +19,8 @@ Pick a machine and drag the knob to the right until it clicks. Tap the fallen ca
 - **手势与骨骼线**。点「开启手势」并允许摄像头，按提示只用右手校准。扭蛋出现后，用右手拇指与食指先捏合，再慢慢张开。打开「骨骼线」可显示双手追踪，校准后的右手有效捏合时变金色。
 - **耳机＋手势**。用左耳 AirPod 转出扭蛋，再用校准后的右手开蛋。鼠标、触屏和点击开蛋也能单独使用。
 
+电脑端可点「竖屏录制」，再开启手势与骨骼线。隐藏操作控件后，用系统录屏框选中间的 9:16 区域。右上角「中文 / EN」可切换界面语言，祝福卡仍为双语。
+
 ## AirPods 采集助手
 
 需要 Apple 芯片 Mac、支持运动数据的 AirPods、Node.js 22 或更新版和免费的 Xcode Command Line Tools。助手编译目标为 macOS 14 或更新版。原本机版已验证 AirPods Pro 第二代左耳；其他型号未经验证。

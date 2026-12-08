@@ -1,15 +1,17 @@
 import * as THREE from './vendor/three/build/three.module.min.js';
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
-import { AirPodsInput } from './airpods-input.mjs';
+import { AirPodsInput } from './airpods-input.mjs?v=20261208';
 import { HandCamera } from './hand-camera.mjs';
 import { PinchToOpen } from './hand-gesture.mjs';
 import { KnobTurn } from './knob-turn.mjs';
 import { Dispense } from './drop.mjs';
 import { ToySound } from './sound.mjs';
-import { CapsuleReveal } from './reveal.mjs';
+import { CapsuleReveal } from './reveal.mjs?v=20261208';
 import { CapsuleDraws } from './draws.mjs';
-import { ResultCard } from './result-card.mjs';
+import { ResultCard } from './result-card.mjs?v=20261208';
+import { applyLanguage, capsuleLabel, isEnglish, t, themeQuestion, toggleLanguage } from './i18n.mjs';
 
+const experience = document.querySelector('#experience');
 const studio = document.querySelector('#product');
 const status = document.querySelector('#status');
 const reset = document.querySelector('#reset');
@@ -21,6 +23,7 @@ let renderer, model, globe, palettes, raf, drag, stageWidth, stageHeight;
 let knobPivot, hatch, dispenser, lastRenderAt;
 let fallingName, pendingFocus, focusedEntry, revealedDraw;
 let catalog, draws, card, airpods;
+let modelMessage = 'loading';
 let currentTheme = 'C1';
 let totalSettled = 0;
 const stageParts = new Map();
@@ -52,6 +55,11 @@ const ui = {
   recalibrateHand: document.querySelector('#recalibrate-hand'),
   caption: document.querySelector('#gift-caption'),
   back: document.querySelector('#back'),
+  previewPrompt: document.querySelector('#preview-prompt'),
+  portraitToggle: document.querySelector('#portrait-toggle'),
+  portraitExit: document.querySelector('#portrait-exit'),
+  recordTools: document.querySelector('#record-tools'),
+  recordClean: document.querySelector('#record-clean'),
 };
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, 1, .05, 50);
@@ -78,23 +86,21 @@ const reveal = new CapsuleReveal(camera, stage => {
   if (event === 'reveal') sound.reveal(x);
   else sound.contact(event, .78, x);
 });
-const cameraMessages = {
-  loading: '正在准备本机摄像头和手势识别…',
-  calibrating: '请只把右手张开展示给镜头，左手移出画面。',
-  ready: '右手已校准 · 画面仅在本机处理',
-  denied: '摄像头权限未开启，可点击开蛋。',
-  ended: '摄像头连接已结束，可点击开蛋。',
-  error: '摄像头暂不可用，可点击开蛋。',
-};
-const handCamera = new HandCamera(status => {
+function updateCameraControls(status) {
   const active = ['loading', 'calibrating', 'ready'].includes(status);
-  ui.camera.textContent = active ? '关闭手势' : '开启手势';
+  ui.camera.textContent = t(active ? 'cameraOff' : 'cameraOn');
   ui.camera.setAttribute('aria-pressed', String(active));
   ui.handPreview.hidden = !active;
+  ui.previewPrompt.hidden = active;
   ui.handOverlayToggle.hidden = !['calibrating', 'ready'].includes(status);
-  ui.cameraHelp.hidden = !cameraMessages[status];
-  ui.cameraHelp.textContent = cameraMessages[status] ?? '';
+  const message = t('camera.' + status);
+  ui.cameraHelp.hidden = !message;
+  ui.cameraHelp.textContent = message;
   ui.recalibrateHand.hidden = status !== 'ready';
+}
+
+const handCamera = new HandCamera(status => {
+  updateCameraControls(status);
   grip.reset();
   reveal.setGrip(0);
   updateGestureHint();
@@ -113,13 +119,56 @@ const handCamera = new HandCamera(status => {
 });
 
 function updateGestureHint() {
-  const message = handCamera.status === 'ready' ?
-    grip.state === 'held' ? '捏住了。慢慢张开拇指和食指。' :
-    grip.state === 'armed' ? '用右手拇指和食指捏住扭蛋。' : '先把张开的右手伸进画面。' :
-    handCamera.status === 'calibrating' ? '先校准右手，或直接点击开蛋。' :
-    '开启手势后，用右手捏合再张开。也可直接点击。';
+  const message = t(handCamera.status === 'ready' ?
+    grip.state === 'held' ? 'held' : grip.state === 'armed' ? 'armed' : 'showHand' :
+    handCamera.status === 'calibrating' ? 'calibrateFirst' : 'gestureTip');
   if (ui.hint.textContent !== message) ui.hint.textContent = message;
 }
+
+function updateFocusedSeries() {
+  const result = focusedEntry && draws.get(focusedEntry.part.name);
+  if (!result) return;
+  const theme = catalog.themes[result.theme];
+  ui.focusedSeries.textContent = isEnglish() ? theme.en : `${theme.zh} · ${theme.en}`;
+}
+
+function setClean(clean) {
+  experience.dataset.clean = String(clean);
+  ui.recordClean.setAttribute('aria-pressed', String(clean));
+  ui.recordClean.textContent = t(clean ? 'cleanOff' : 'cleanOn');
+}
+
+function setPortrait(enabled) {
+  experience.dataset.mode = enabled ? 'portrait' : 'standard';
+  ui.recordTools.hidden = !enabled;
+  ui.portraitToggle.hidden = enabled;
+  setClean(false);
+  size();
+  (enabled ? ui.portraitExit : ui.portraitToggle).focus({ preventScroll: true });
+}
+
+function refreshLanguage() {
+  applyLanguage();
+  status.textContent = t(modelMessage);
+  updateCameraControls(handCamera.status);
+  updateGestureHint();
+  ui.sound.setAttribute('aria-label', t(ui.sound.getAttribute('aria-pressed') === 'true' ? 'soundOff' : 'soundOn'));
+  ui.recordClean.textContent = t(experience.dataset.clean === 'true' ? 'cleanOff' : 'cleanOn');
+  airpods?.refreshLanguage();
+  if (dispenser) {
+    ui.question.textContent = themeQuestion(currentTheme, catalog.themes[currentTheme]);
+    updateControls();
+    updateFocusedSeries();
+    card.render();
+  }
+}
+
+document.querySelector('#language').addEventListener('click', () => {
+  toggleLanguage();
+  refreshLanguage();
+});
+refreshLanguage();
+
 const materials = new Map();
 const previewImage = new THREE.WebGLRenderTarget(1, 1, {
   type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter,
@@ -277,22 +326,22 @@ function updateControls() {
   updateWaiting(waiting,busy);
   for (const button of buttons) button.disabled = reveal.active;
   reset.disabled = reveal.active;
-  ui.guide.textContent = busy ? '扭蛋正在滚落' :
-    dispenser.stock === 0 ? (waiting.length ? '球舱已空 · 先打开桌上的扭蛋' : '球舱已空') :
-    waiting.length ? '可开桌上的扭蛋，也可继续向右拧' : '按住旋钮向右拖动';
+  ui.guide.textContent = t(busy ? 'falling' :
+    dispenser.stock === 0 ? (waiting.length ? 'emptyWaiting' : 'empty') :
+    waiting.length ? 'waiting' : 'turn');
   studio.dataset.dispensed = String(dispenser.count);
   studio.dataset.dispensing = String(busy);
   studio.dataset.settledTotal = String(totalSettled);
 }
 
 function updateWaiting(waiting,busy) {
-  const signature = waiting.map(({result})=>result.capsuleId).join(',');
+  const signature = String(isEnglish()) + waiting.map(({result})=>result.capsuleId).join(',');
   if (ui.waiting.dataset.signature !== signature) {
     ui.waiting.dataset.signature=signature;
     ui.waiting.replaceChildren(...waiting.map(({slot,result})=>{
       const button = document.createElement('button');
       button.type='button';
-      button.textContent=`${catalog.themes[result.theme].zh} · 第 ${result.number} 颗`;
+      button.textContent=capsuleLabel(catalog.themes[result.theme], result.number);
       button.addEventListener('click',()=>queueFocus(slot));
       return button;
     }));
@@ -373,7 +422,7 @@ function choosePalette(key) {
   const changed = currentTheme !== key;
   currentTheme = key;
   const theme = catalog.themes[key];
-  ui.question.textContent = theme.question;
+  ui.question.textContent = themeQuestion(key, theme);
   document.documentElement.style.setProperty('--theme-ink',theme.ink);
   const choice = palettes[key];
   scene.background = new THREE.Color(choice.studio);
@@ -397,8 +446,10 @@ function choosePalette(key) {
 }
 
 function positionCamera() {
-  const narrow = stageWidth / stageHeight < .83;
-  const radius = (narrow ? 10.8 : 9.65) / orbit.zoom;
+  const narrow = camera.aspect < .83;
+  const halfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const minimumRadius = 3.55 / (2 * halfFov * camera.aspect);
+  const radius = Math.max((narrow ? 10.8 : 9.65) / orbit.zoom, minimumRadius);
   const r = radius * Math.cos(orbit.elevation);
   camera.position.set(
     aim.x + r * Math.sin(orbit.azimuth),
@@ -454,8 +505,7 @@ function render(now) {
       const result = draws.get(pendingFocus);
       focusedEntry = stageParts.get(pendingFocus);
       pendingFocus = undefined;
-      const theme = catalog.themes[result.theme];
-      ui.focusedSeries.textContent = `${theme.zh} · ${theme.en}`;
+      updateFocusedSeries();
       if (focusedEntry.shadow) focusedEntry.shadow.visible = false;
       reveal.focus(focusedEntry, aim, now, result.gift.id);
     }
@@ -482,6 +532,10 @@ function size() {
   renderer.setSize(stageWidth, stageHeight, false);
   camera.aspect = stageWidth / stageHeight;
   camera.updateProjectionMatrix();
+  if (reveal.active) {
+    positionCamera();
+    reveal.frame(camera.position);
+  }
   const scale = Math.min(pixelRatio, 1.10, 1700 / Math.max(stageWidth, stageHeight));
   previewImage.setSize(Math.round(stageWidth * scale), Math.round(stageHeight * scale));
   studioPass.studioSize.value.set(previewImage.width, previewImage.height);
@@ -547,12 +601,16 @@ try {
     try {
       const enabled = await sound.toggle();
       ui.sound.setAttribute('aria-pressed', String(enabled));
-      ui.sound.setAttribute('aria-label', enabled ? '关闭 ASMR' : '开启 ASMR');
+      ui.sound.setAttribute('aria-label', t(enabled ? 'soundOff' : 'soundOn'));
       sound.resetTeeth(displayedAngle());
     } finally {
       ui.sound.disabled = false;
     }
   });
+  ui.portraitToggle.disabled = false;
+  ui.portraitToggle.addEventListener('click', () => setPortrait(true));
+  ui.portraitExit.addEventListener('click', () => setPortrait(false));
+  ui.recordClean.addEventListener('click', () => setClean(experience.dataset.clean !== 'true'));
   ui.camera.disabled = false;
   ui.camera.addEventListener('click', () => {
     if (ui.camera.getAttribute('aria-pressed') === 'true') handCamera.stop();
@@ -635,6 +693,7 @@ try {
     schedule();
   }, { passive: false });
 } catch (error) {
-  status.textContent = '3D 模型加载失败。请在支持 WebGL 2 的浏览器中重新打开。';
+  modelMessage = 'loadError';
+  status.textContent = t(modelMessage);
   console.error(error);
 }

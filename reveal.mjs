@@ -48,12 +48,9 @@ export class CapsuleReveal {
       topPos:top.position.clone(), bottomPos:bottom.position.clone(),
       topAngle:top.quaternion.clone(), bottomAngle:bottom.quaternion.clone(),
     };
-    this.#savedCamera.copy(this.camera.position);
     this.#savedTarget.copy(stockTarget);
     this.#lifted.set(part.position.x,.83,part.position.z+.29);
-    const narrow = this.camera.aspect < 1.12;
-    this.#revealTarget.copy(this.#lifted).add(new THREE.Vector3(-.068,narrow ? .12 : .24,0));
-    this.#revealCamera.copy(this.#revealTarget).add(new THREE.Vector3(.38,.35,narrow ? 3.08 : 2.55));
+    this.frame(this.camera.position);
     this.#gift = buildGift(giftId);
     part.add(this.#gift);
     this.#gift.visible = false;
@@ -63,6 +60,15 @@ export class CapsuleReveal {
     this.stage = 'focusing';
     this.onStage(this.stage);
     return true;
+  }
+
+  frame(overviewPosition) {
+    this.#savedCamera.copy(overviewPosition);
+    const narrow = this.camera.aspect < 1.12;
+    const halfFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const distance = Math.max(narrow ? 3.08 : 2.55, 1.52 / (2 * halfFov * this.camera.aspect));
+    this.#revealTarget.copy(this.#lifted).add(new THREE.Vector3(-.068,narrow ? .12 : .24,0));
+    this.#revealCamera.copy(this.#revealTarget).add(new THREE.Vector3(.38,.35,distance));
   }
 
   setGrip(progress) {
