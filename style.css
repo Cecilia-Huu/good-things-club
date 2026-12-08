@@ -5,7 +5,7 @@ body{margin:0;background:var(--studio);color:var(--ink);font:15px/1.45 Inter,sys
 .studio{isolation:isolate;position:relative;min-height:100vh;min-height:100svh;overflow:hidden}
 #capture,.game{position:absolute;inset:0}
 .preview-slot{display:contents}
-#preview-prompt,.record-tools,#portrait-toggle{display:none}
+#preview-prompt,.record-tools,#portrait-toggle,.portrait-brand{display:none}
 #product{position:absolute;inset:0;cursor:grab;touch-action:none}
 #product:active{cursor:grabbing}
 #product canvas{display:block;width:100%;height:100%}
@@ -203,6 +203,17 @@ html[lang=en] .swatches button small{margin:0;font-size:10px;opacity:1}
 }
 .studio[data-mode=portrait] .game{
   position:relative;inset:auto;min-height:0;container-type:size;
+}
+/* Use the breathing room above the machine without resizing either panel. */
+.studio[data-mode=portrait] .portrait-brand{
+  display:block;position:absolute;z-index:1;top:1.3cqh;left:0;right:0;
+  text-align:center;pointer-events:none;
+}
+.portrait-brand h2{
+  margin:0;color:#374480;font:400 clamp(10px,5.1cqh,25px)/1 Lilita,'Arial Rounded MT Bold',sans-serif;
+}
+.portrait-brand p{
+  margin:.7cqh 0 0;color:#854e55;font:italic clamp(8px,3.2cqh,16px)/1.1 Georgia,serif;
 }
 .studio[data-mode=portrait] .record-tools{
   display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
